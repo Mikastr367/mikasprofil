@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mika's Pizzaland RP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            color: white;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            background: linear-gradient(-45deg, #FFD700, #FFA500, #FF8C00);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* VIDEO HINTERGRÜNDE */
+        .video-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            display: none;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        /* HEADER */
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* CONTROLS */
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .control-btn {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .control-btn.active {
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        /* CONTENT */
+        .content-section {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            color: #FFD700;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        /* LINKS */
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .link-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            width: 200px;
+            text-align: center;
+        }
+
+        .link-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .special-btn {
+            background: linear-gradient(45deg, #FF6B00, #FFD700);
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* VIDEOS */
+        .video-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .video-container {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .video-container:hover {
+            transform: scale(1.02);
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 315px;
+            border: none;
+        }
+
+        /* JUMPSCARE */
+        .jumpscare-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ff0000;
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .jumpscare-overlay.show {
+            display: flex;
+        }
+
+        .scary-text {
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        /* FOOTER */
+        .footer {
+            margin-top: 40px;
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+
+        /* FARB HINTERGRÜNDE */
+        body.blue-bg {
+            background: linear-gradient(-45deg, #007BFF, #0056b3, #004085);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        body.green-bg {
+            background: linear-gradient(-45deg, #28A745, #20c997, #198754);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .controls {
+                position: static;
+                justify-content: center;
+                margin-bottom: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .video-container iframe {
+                height: 250px;
+            }
+            
+            .scary-text {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- VIDEO HINTERGRÜNDE -->
+    <video id="carEditBg" class="video-bg" loop muted playsinline>
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-sports-car-speeding-738-large.mp4" type="video/mp4">
+    </video>
+    
+    <iframe id="gamingEditBg" class="video-bg" 
+            src="https://www.youtube.com/embed/gS36GQ9zJNE?autoplay=1&mute=0&loop=1&playlist=gS36GQ9zJNE&controls=0&showinfo=0&rel=0" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+    </iframe>
+
+    <div class="overlay"></div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+        <button class="control-btn" onclick="toggleMusic()">🎵 Musik AN/AUS</button>
+        <button class="control-btn" onclick="playFunnySound()">😂 Lustiger Sound</button>
+        <button class="control-btn active" onclick="setBackground('gradient')">🌈 Gelb</button>
+        <button class="control-btn" onclick="setBackground('blue')">🔵 Blau</button>
+        <button class="control-btn" onclick="setBackground('green')">🟢 Grün</button>
+        <button class="control-btn" onclick="setBackground('carEdit')">🚗 Car Edit</button>
+        <button class="control-btn" onclick="setBackground('gamingEdit')">🎮 Gaming Edit</button>
+    </div>
+
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>Mika's Pizzaland RP</h1>
+            <p>16 Jahre • Operator • Content Creator</p>
+        </div>
+
+        <!-- ABOUT -->
+        <div class="content-section">
+            <h2 class="section-title">Über Mich</h2>
+            <p>Hey! Ich bin Mika, 16 Jahre alt und Operator auf Pizzaland RP. Ich liebe Gaming, besonders FiveM und GTA RP.</p>
+        </div>
+
+        <!-- LINKS -->
+        <div class="content-section">
+            <h2 class="section-title">Meine Links</h2>
+            <div class="links">
+                <a href="https://discord.com/invite/pizzalandrp" class="link-btn" target="_blank">🎯 Pizzaland Discord</a>
+                <a href="https://discord.gg/sPztcTBUeM" class="link-btn" target="_blank">💬 Mein Discord</a>
+                <a href="https://www.twitch.tv/snuspay" class="link-btn" target="_blank">📺 Mein Twitch</a>
+                <a href="https://www.twitch.tv/papaplatte" class="link-btn" target="_blank">😂 Papaplatte</a>
+                <a href="#" class="link-btn special-btn" onclick="triggerJumpscare(event)">🎁 Kostenlose Tokens!</a>
+            </div>
+        </div>
+
+        <!-- VIDEOS -->
+        <div class="content-section">
+            <h2 class="section-title">Meine Videos</h2>
+            <div class="video-grid">
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/s5tvJQVf0dw?rel=0" 
+                            title="YouTube Video 1"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/XSRtKXXCiGU?rel=0" 
+                            title="YouTube Video 2"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+                <div class="video-container">
+                    <iframe src="https://www.youtube.com/embed/pNwekdeUMZQ?rel=0" 
+                            title="YouTube Shorts"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <p>Komm zu Pizzaland RP und lass uns RP-Abenteuer erleben! 🚀</p>
+        </div>
+    </div>
+
+    <!-- JUMPSCARE -->
+    <div class="jumpscare-overlay" id="jumpscare">
+        <div class="scary-text">GOTCHA! 😈<br>Keine Tokens für dich!</div>
+        <div class="scary-text" style="font-size: 1.5em; margin-top: 20px;">Ha ha Opfer dachtest du wirklich?</div>
+    </div>
+
+    <!-- AUDIO -->
+    <audio id="backgroundMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="funnySound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-cartoon-voice-laugh-343.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="scarySound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-horror-laugh-443.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // AUDIO
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const funnySound = document.getElementById('funnySound');
+        const scarySound = document.getElementById('scarySound');
+        
+        backgroundMusic.volume = 0.4;
+        funnySound.volume = 0.7;
+        scarySound.volume = 0.8;
+        
+        let musicPlaying = false;
+
+        // HINTERGRUND WECHSELN
+        function setBackground(type) {
+            // Reset alles
+            document.body.className = '';
+            document.querySelectorAll('.video-bg').forEach(video => {
+                video.style.display = 'none';
+                if (video.tagName === 'VIDEO') {
+                    video.pause();
+                }
+            });
+            
+            // Aktive Buttons
+            document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (type === 'gradient') {
+                document.body.style.background = 'linear-gradient(-45deg, #FFD700, #FFA500, #FF8C00)';
+                document.body.style.backgroundSize = '400% 400%';
+                document.body.style.animation = 'gradientShift 8s ease infinite';
+            } else if (type === 'blue') {
+                document.body.style.background = 'linear-gradient(-45deg, #007BFF, #0056b3, #004085)';
+                document.body.style.backgroundSize = '400% 400%';
+                document.body.style.animation = 'gradientShift 8s ease infinite';
+            } else if (type === 'green') {
+                document.body.style.background = 'linear-gradient(-45deg, #28A745, #20c997, #198754)';
+                document.body.style.backgroundSize = '400% 400%';
+                document.body.style.animation = 'gradientShift 8s ease infinite';
+            } else if (type === 'carEdit') {
+                document.body.style.background = 'none';
+                const carEdit = document.getElementById('carEditBg');
+                carEdit.style.display = 'block';
+                carEdit.play().catch(e => console.log("Car Edit Video konnte nicht abgespielt werden"));
+            } else if (type === 'gamingEdit') {
+                document.body.style.background = 'none';
+                document.getElementById('gamingEditBg').style.display = 'block';
+            }
+        }
+
+        // MUSIK
+        function toggleMusic() {
+            if (musicPlaying) {
+                backgroundMusic.pause();
+                musicPlaying = false;
+            } else {
+                backgroundMusic.play().catch(e => {
+                    console.log("Musik konnte nicht abgespielt werden");
+                });
+                musicPlaying = true;
+            }
+        }
+
+        // LUSTIGER SOUND
+        function playFunnySound() {
+            funnySound.currentTime = 0;
+            funnySound.play().catch(e => {
+                console.log("Sound konnte nicht abgespielt werden");
+            });
+        }
+
+        // JUMPSCARE
+        function triggerJumpscare(event) {
+            event.preventDefault();
+            
+            if (window.jumpscareTriggered) {
+                alert('Schon mal ausgelöst! 😈');
+                return;
+            }
+            window.jumpscareTriggered = true;
+
+            const jumpscare = document.getElementById('jumpscare');
+            jumpscare.classList.add('show');
+
+            scarySound.currentTime = 0;
+            scarySound.play().catch(e => {
+                console.log("Scary Sound konnte nicht abgespielt werden");
+            });
+
+            setTimeout(() => {
+                jumpscare.classList.remove('show');
+            }, 3000);
+        }
+
+        // AUTO START FÜR CAR EDIT
+        window.addEventListener('load', function() {
+            // Starte Car Edit Video
+            const carEdit = document.getElementById('carEditBg');
+            carEdit.play().catch(e => {
+                console.log("Autoplay blockiert, warte auf Benutzerinteraktion");
+            });
+            
+            // Setze Car Edit als aktiven Hintergrund
+            setBackground('carEdit');
+            
+            // Aktiviere den Car Edit Button
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                if (btn.textContent.includes('Car Edit')) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        });
+
+        // AKTIVIERE AUDIO NACH ERSTEM KLICK
+        document.addEventListener('click', function initAudio() {
+            document.removeEventListener('click', initAudio);
+            
+            // Starte Musik
+            if (!musicPlaying) {
+                toggleMusic();
+            }
+            
+            // Aktiviere Car Edit Video Sound
+            const carEdit = document.getElementById('carEditBg');
+            carEdit.muted = false;
+        }, { once: true });
+
+        // VIDEO CONTROLS FÜR CAR EDIT
+        document.getElementById('carEditBg').addEventListener('click', function() {
+            this.muted = !this.muted;
+        });
+    </script>
+</body>
+</html>
